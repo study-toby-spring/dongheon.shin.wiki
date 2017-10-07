@@ -95,7 +95,7 @@ execution(`accessor` `result pattern` [`package | class`.]`method name`(`param p
 
 ### 사용법
 
-메서드 표현식 외에도 어노테이션 적용 여부를 보고 적용할 수 있다.
+메서드 표현식 외에도 `bean()` 등의 표현식을 사용하여 적용할 수 있으며, 어노테이션 적용 여부를 보고 적용할 수도 있다.
 
 `@Transactional`, `@Transationcal` 등의 어노테이션을 적용했을 때 부가기능이 추가되는 원리와 유사하다.
 
