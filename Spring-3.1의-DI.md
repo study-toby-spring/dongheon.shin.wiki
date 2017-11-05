@@ -118,11 +118,32 @@ public class SpringPracticeConfigurationTest {
 }
 ```
 
+중요한 점은 XML에 사용되는 어떤 태그든 이에 상응하는 애노테이션이 3.1부터 지원되기 시작했다는 점이다.
+가령, 트랜잭션을 위해 사용했던 `<tx:annotation-driven/>`는 아래 4개의 컴포넌트를 기본으로 등록해준다.
 
+- org.springframework.aop.framework.autoproxy.InfrastructureAdvisorAutoProxyCreator
+- org.springframework.transaction.annotation.AnnatationTransactionAttributeSource
+- org.springframework.transaction.interceptor.TransactionInterceptor
+- org.springframework.transaction.interceptor.BeanFactoryTransactionAttributeSourceAdvisor
+
+이 네 가지를 자동으로 등록해주는 동일한 역할을 하는 애노테이션인 `@EnableTransactionManagement`가 추가되어 XML 설정 없이도 동일한 효과를 줄 수 있다.
+
+기본적으로 `@Bean` 애노테이션의 메타 정보를 기입하지 않으면 함수의 이름을 따서 이름을 부여하는데, 이 이름은 [링크](https://github.com/study-toby-spring/dongheon.shin/issues/1)의 `Bean Name Generator` 부분을 참고하면 도움이 될 것이다.
 
 ## 빈 스캐닝과 자동 와이어링
 
+지금까지 `@Autowired`는 객체의 프로퍼티 혹은 필드에 주입할 목적으로 사용되었으나, 자동 와이어링 기법에 활용할 수 있다. 
+만약에 어떤 메서드가 주입받는 인자를 필요로 한다면 함수에 `@Autowired`를 걸 수 있는데, 파라미터에 적합한 빈을 주입하여 함수를 호출해준다. 그 대상이 단순한 setter라고 한다면 제공되는 객체는 이미 관련된 필드가 주입된 이후일 것이다. 자동 와이어링을 적용하면 코드가 단순해지는 것 처럼 보일수도 있으나, 의존 관계가 산재되어 있어 관리가 어려운 부분도 있다.
+
+특이한 점은 `@Configuration` 애노테이션을 붙인 컨텍스트 클래스 안에 `@Autowired`를 사용해도 객체가 주입된다. 자신이 생성하는 빈을 컨텍스트에 등록하고 그 객체를 주입하는 것으로 보면 되니, 두 과정 사이에 순서가 있다고 봐도 괜찮을 것 같다.
+
+한편 `@Component`는 클래스 레벨에 부여되며, 해당 애노테이션이 붙은 클래스는 `@ComponentScan(basePackages="")`를 부여한 컨텍스트 클래스에 의해 수집된다. `@Component`를 붙인 클래스는 자동 수집되는데 필드를 주입할 방법이 없기 때문에 `@Autowired`를 사용하여 자동 와이어링을 사용할 수밖에 없다. 이는 `<context:component-scan>`과 동일한 역할을 한다.
+
+`@ComponentScan`에 대해서 조금 더 얘기하자면 `@ComponentScan`은 `@Component`를 가지고 있는 클래스 뿐만 아니라 `@Component`를 메타 정보로 들고 있는 애노테이션을 적용할 때에도 동일하게 사용된다. `Spring`에서는 구현하고자 하는 계층의 역할에 따라 `@Repository`, `@Service`, `@Controller` 등으로 분리하는 것을 권고한다.
+
 ## 컨텍스트 분리와 @Import
+
+
 
 ## 프로파일
 
