@@ -59,9 +59,68 @@ if (annotation != null) {
 
 ## 자바 코드를 이용한 빈 설정
 
+### 설정 정보 이동
+
+XML은 `@PostConstruct`와 표준 애노테이션이 붙은 기능을 사용하려면 `<context:annotation-config>`을 사용해야 한다. 그러나 `@Configuration`으로 빈을 구성할 경우, 컨테이너가 빈을 등록하는 과정에서 빈 후처리기를 등록해주기 때문에 이 과정을 생략할 수 있다.
+
+### 빈 객체 선언
+
+기존에 `<bean>`으로 등록했던 설정을 `@Bean` 애노테이션이 붙은 함수 형태로 변환 가능하다.
+다른 객체에 대한 의존성을 가지고 있는 빈 객체는 주입을 받을 때, `@Bean` 애노테이션이 붙은 함수를 직접 호출함으로써 구성 가능하다.
+
+```java
+@Configuration
+public class SpringPracticeConfiguration {
+
+    @Bean
+    public DataSource dataSource() {
+
+        SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
+
+        dataSource.setDriverClass(Driver.class);
+        dataSource.setUrl("jdbc:mysql://localhost:3306/spring");
+        dataSource.setUsername("user");
+        dataSource.setPassword("user_password");
+
+        return dataSource;
+    }
+
+    @Bean
+    public PlatformTransactionManager transactionManager() {
+
+        DataSourceTransactionManager transactionManager = new DataSourceTransactionManager();
+        transactionManager.setDataSource(dataSource());
+
+        return transactionManager;
+    }
+}
+```
+
+특이한 점은 여기서 `PlatformTransactionManager`의 의존성을 구성하기 위해서 `dataSource()` 함수를 호출하는데, 이 때에도 빈의 스코프가 유지되므로 새로운 객체가 생성되지 않는다. 간단히 테스트 코드를 작성해봤는데 다음 케이스가 통과하는 것을 볼 수 있다.
+
+```java
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = SpringPracticeConfiguration.class)
+public class SpringPracticeConfigurationTest {
+
+    @Autowired
+    private DataSource dataSource;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    @Test
+    public void checkInjectionEquality() throws Exception {
+
+        DataSourceTransactionManager manager = (DataSourceTransactionManager) transactionManager;
+        assertThat(dataSource == manager.getDataSource(), is(true));
+    }
+}
+```
+
 ## 빈 스캐닝과 자동 와이어링
 
-## 컨텐스트 분리와 @Import
+## 컨텍스트 분리와 @Import
 
 ## 프로파일
 
