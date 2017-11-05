@@ -118,6 +118,8 @@ public class SpringPracticeConfigurationTest {
 }
 ```
 
+
+
 ## 빈 스캐닝과 자동 와이어링
 
 ## 컨텍스트 분리와 @Import
