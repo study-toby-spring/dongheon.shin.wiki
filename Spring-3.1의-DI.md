@@ -143,7 +143,9 @@ public class SpringPracticeConfigurationTest {
 
 ## 컨텍스트 분리와 @Import
 
+테스트용 컨텍스트와 실제 배포용 컨텍스트 분리를 할 수 있다. 사실 테스트용 컨텍스트를 분리해서 설계하기보다는 메이븐에서 제공하는 프로파일 기능을 사용하여 주입할 값을 달리하며 구분했던 것만 봐왔기 때문에 테스트에만 필요한 컨텍스트가 어떤 의미에서 중요한 것인지는 모르겠다.
 
+어쨋거나 목적에 맞게 `@Configuration`을 분리하고 테스트에는 `@ContextConfiguration(classes = { ... })`, 일반 코드에서 설정 내용을 포함할 때는 `@Import(values = { ... })`를 사용할 수 있다.
 
 ## 프로파일
 
